@@ -3,73 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Yuyang Zhang · 张宇洋</title>
-  <meta name="description" content="Yuyang Zhang (张宇洋) · yuyzhang027">
-  <meta name="theme-color" content="#f6f7f8">
+  <title>Yuyang Zhang</title>
+  <meta name="description" content="Yuyang Zhang · yuyzhang027">
+  <meta name="theme-color" content="#faf9f5">
   <link rel="canonical" href="https://yuyzhang027.github.io/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23154062'/%3E%3Cpath d='M7 7l9 11 9-11m-9 11v8' stroke='white' fill='none' stroke-width='3'/%3E%3C/svg%3E">
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; color: #172c3c; background: #f6f7f8; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    main { width: min(47rem, 92%); margin: clamp(2rem, 13vh, 9rem) auto 3rem; background: white; border: 1px solid #e4e8eb; box-shadow: 0 4px 14px #1c344007; }
-    header { position: relative; overflow: hidden; padding: 3.8rem 3rem 3.1rem; }
-    h1 { margin: 0 0 0.55rem; font: normal clamp(2.35rem, 5vw, 3.12rem)/1.12 Georgia, "Times New Roman", serif; letter-spacing: -0.042em; }
-    .name { position: relative; }
-    .zh { display: block; font: 1.22rem/1.5 "Songti SC", "Noto Serif CJK SC", serif; color: #405b70; letter-spacing: 0.24em; }
-    .landscape { position: absolute; right: 0; bottom: 0; width: 53%; height: auto; }
-    nav { border-top: 1px solid #e2e9ee; display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 3rem; gap: 1rem; flex-wrap: wrap; }
-    a { display: inline-flex; align-items: center; gap: 0.5rem; padding: .32rem 0; text-decoration: none; color: #17577f; font-size: .96rem; }
-    a:hover, a:focus-visible { color: #062f52; text-decoration: underline; text-underline-offset: 4px; }
-    a:focus-visible { outline: 2px solid #16537c; outline-offset: 5px; }
-    .year { color: #627587; font-variant-numeric: tabular-nums; font-size: .83rem; }
-    @media (max-width: 650px) {
-      main { margin-top: 8vh; }
-      header { padding: 2rem 1.5rem clamp(6.1rem, 26vw, 9rem); }
-      .landscape { width: 82%; }
-      nav { padding: .95rem 1.5rem; gap: .42rem 1rem; }
-      a { font-size: .91rem; min-height: 44px; }
-    }
-    @media (max-width: 370px) { nav { flex-direction: column; align-items: flex-start; } }
-  </style>
+  <link rel="icon" href="./img/sunrise.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/paper.css">
+  <script src="./js/appearance.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <svg class="landscape" viewBox="0 0 400 195" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="mist" x2="1" y2="0">
-            <stop stop-color="white"/><stop offset=".7" stop-color="white" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="ridge" x2="0" y2="1">
-            <stop stop-color="#81a7be"/><stop offset="1" stop-color="#e6eff2"/>
-          </linearGradient>
-        </defs>
-        <circle cx="252" cy="66" r="23" fill="#e59971"/>
-        <path fill="#e9f1f5" d="M0 150L40 128 56 131 113 92 132 99 146 90 155 94 196 78 210 83 219 81 238 90 268 86 290 67 300 67 311 60 328 68 358 52 372 57 400 46V195H0Z"/>
-        <path fill="#ccdee8" d="M0 164L72 115 96 122 137 99 156 111 176 109 195 96 213 108 234 100 257 104 281 81 292 84 322 65 333 66 368 41 383 58 400 49V195H0Z"/>
-        <path fill="url(#ridge)" d="M34 195L105 147 132 142 148 131 160 133 185 118 200 119 223 98 255 115 272 112 309 87 323 88 361 69 371 71 400 53V195Z"/>
-        <path fill="#7097af" d="M0 186L54 167 116 142 146 138 179 124 195 135 224 138 258 153 286 160 318 195H0Z"/>
-        <path fill="#47748f" d="M129 195L200 169 240 163 260 151 288 145 307 133 320 131 349 110 363 111 400 86V195Z"/>
-        <path fill="#27536e" d="M231 195L290 181 303 174 333 165 342 157 357 155 386 141 400 140V195Z"/>
-        <path fill="url(#mist)" d="M0 0H400V195H0Z"/>
-        <g fill="none" stroke="#466d82" stroke-linecap="round" stroke-width="1.15">
-          <path d="M153 64q5-1 9 3 3-5 8-5M176 51q4 0 7 3 2-4 7-5M188 66q3 0 5 2 2-3 5-3"/>
-        </g>
+  <header class="masthead">
+    <a href="./" class="signature" aria-label="yuyzhang027 home">
+      <img src="./img/sunrise.svg" width="37" height="31" alt="">
+      yuyzhang027
+    </a>
+    <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.7 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11 11.1Z"/>
+        <path d="m17.6 2 .8 2.6 2.6.8-2.6.9-.8 2.5-.9-2.5-2.5-.9 2.5-.8Z" stroke-width="1.3"/>
       </svg>
-      <div class="name">
-        <h1>Yuyang Zhang</h1>
-        <span class="zh" lang="zh-Hans">张宇洋</span>
-      </div>
-    </header>
-    <nav aria-label="Links">
-      <a href="https://github.com/yuyzhang027" aria-label="GitHub · @yuyzhang027">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.74 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11.1 11.1 0 0 1 5.8 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07a4.5 4.5 0 0 1 1.2 3.12c0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
-        </svg>
-        @yuyzhang027
-      </a>
-      <a href="./archives/">Notes <span class="year">2024</span><span aria-hidden="true">→</span></a>
-    </nav>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5"/>
+        <path d="M12 1.8V4m0 16v2.2M1.8 12H4m16 0h2.2M4.8 4.8l1.6 1.6m11.2 11.2 1.6 1.6M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/>
+      </svg>
+    </button>
+  </header>
+  <main class="intro">
+    <section aria-labelledby="name">
+      <p class="greeting">Hello, I’m</p>
+      <h1 id="name">Yuyang <span>Zhang<svg viewBox="0 0 260 17" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="currentColor" d="M2 11C65 1 184-3 252 8c10 1 8 4 2 4C173 6 78 8 5 16c-4 1-6-3-3-5Z"/>
+      </svg></span></h1>
+      <nav class="links" aria-label="Links">
+        <a class="github" href="https://github.com/yuyzhang027">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.74 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.19 1.19a11.1 11.1 0 0 1 5.8 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07a4.5 4.5 0 0 1 1.2 3.12c0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.19c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+          </svg>
+          GitHub
+          <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg>
+        </a>
+        <a class="notes" href="./archives/">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 6Q8 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16 3 12 6Zm0 0v14"/>
+          </svg>
+          Notes
+          <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+        </a>
+      </nav>
+    </section>
+    <img class="bookplate" src="./img/reading.webp" width="1254" height="1254"
+         alt="A cat asleep on three books under a terracotta sun." fetchpriority="high">
   </main>
+  <footer>
+    <small>© 2026 Yuyang Zhang</small>
+    <svg class="birds" viewBox="0 0 66 26" aria-hidden="true" fill="currentColor">
+      <path d="M2 13q8-4 14 1 3-6 14-6-9 2-13 10-7-6-15-5M38 7q5-2 10 1 3-5 10-5-6 2-9 8-6-4-11-4M33 21q4-2 8 0 3-4 9-4-6 2-8 7-4-3-9-3"/>
+    </svg>
+  </footer>
 </body>
 </html>

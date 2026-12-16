@@ -1,0 +1,201 @@
+:root {
+  color-scheme: light;
+  --paper: #faf9f5;
+  --ink: #292622;
+  --muted: #716d64;
+  --line: #e1ddd3;
+  --edge: #c9c5ba;
+  --wash: #f1eee6;
+  --orange: #cb6640;
+  --accent: #aa4723;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #252420;
+  --ink: #f7f1e5;
+  --muted: #bbb6ab;
+  --line: #413f39;
+  --edge: #686258;
+  --wash: #37342f;
+  --orange: #ed926a;
+  --accent: #f3a27e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  width: min(86%, 70rem);
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 var(--sans);
+}
+a { text-decoration: none; color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+.masthead, footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.masthead { padding: clamp(1.25rem, 4.5vh, 3.5rem) 0; }
+.signature {
+  display: inline-flex;
+  align-items: center;
+  gap: .68rem;
+  font: 1.4rem/1.2 var(--serif);
+  letter-spacing: -.035em;
+}
+.theme, .links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--edge);
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.theme {
+  background: transparent;
+  color: var(--ink);
+  width: 2.65rem;
+  height: 2.65rem;
+  border-color: var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.theme svg, .arrow, .notes svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.theme[hidden], .sun, [data-theme="dark"] .moon { display: none; }
+[data-theme="dark"] .sun { display: block; }
+.theme:hover, .notes:hover { background: var(--wash); border-color: var(--muted); }
+.intro {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 57% 43%;
+  align-items: center;
+  padding: 2rem 0 clamp(4rem, 10vh, 8rem);
+}
+.intro section { padding-left: 2%; }
+.greeting {
+  margin: 0 0 .75rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font: italic clamp(1.35rem, 2.1vw, 1.875rem)/1.4 var(--serif);
+  color: var(--accent);
+}
+.greeting::before { content: ""; width: 1.4em; height: 1.5px; background: var(--orange); }
+h1 { font: 400 min(6.65vw, 5.5rem)/1.12 var(--serif); margin: 0; letter-spacing: -.043em; }
+.intro h1 { margin-left: -.045em; word-spacing: .045em; white-space: nowrap; }
+.intro h1 span { position: relative; }
+h1 svg {
+  position: absolute;
+  color: var(--orange);
+  width: 98%;
+  height: .16em;
+  left: .04em;
+  bottom: -.22em;
+  transform: rotate(-1deg);
+}
+.links { display: flex; gap: .9rem; margin-top: clamp(2.75rem, 4.6vw, 3.9rem); }
+.links a {
+  gap: .6rem;
+  padding: .78rem 1.14rem;
+  font-weight: 500;
+  font-size: .98rem;
+  line-height: 1.45;
+  border-radius: .75rem;
+}
+.links a:hover { transform: translateY(-2px); }
+.links .github { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.links .github:hover { background: var(--accent); border-color: var(--accent); }
+.links .arrow { width: 1rem; height: 1rem; margin-left: .25rem; }
+.bookplate {
+  justify-self: center;
+  width: 91%;
+  height: auto;
+  display: block;
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] .bookplate {
+  mix-blend-mode: screen;
+  filter: invert(1) hue-rotate(180deg) saturate(1.4);
+}
+footer { padding: 1.55rem 0 2.1rem; border-top: 1px solid var(--line); color: var(--muted); }
+small { font-size: .86rem; }
+.birds { width: 3.6rem; }
+.archive { margin: auto; width: min(100%, 45rem); padding: 1.5rem 0 5rem; }
+.back { display: inline-flex; gap: .45rem; align-items: center; font-size: .93rem; color: var(--muted); }
+.archive h1 { font-size: clamp(3.5rem, 6vw, 4.75rem); margin: .4em 0 .54em; }
+.archive h1 span { margin-left: .5em; font-size: 1.35rem; letter-spacing: -.02em; font-style: italic; color: var(--accent); }
+.archive ul { padding: 0; list-style: none; margin: 0; }
+.archive li { border-top: 1px solid var(--line); }
+.archive li a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5rem 1fr auto;
+  gap: .6rem;
+  font: 1.36rem/1.35 var(--serif);
+  letter-spacing: -.025em;
+  padding: 1.05rem 0;
+}
+.archive time, .language {
+  color: var(--muted);
+  font: .88rem/1.5 var(--sans);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.language { display: inline-block; font-size: .77rem; margin-left: .65rem; }
+.archive a:hover { color: var(--accent); }
+.archive li .arrow { color: var(--muted); width: 1.1rem; }
+@media (max-width: 760px) {
+  body { width: 88%; }
+  .masthead { padding: 1.35rem 0; }
+  .signature { font-size: 1.22rem; gap: .5rem; }
+  .signature img { width: 2rem; height: auto; }
+  .intro {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: clamp(1.65rem, 4svh, 3rem);
+    padding: 1rem 0 3rem;
+    justify-content: center;
+    text-align: center;
+  }
+  .bookplate { width: min(70vw, 34svh, 19rem); }
+  .intro section { padding: 0; }
+  .greeting { justify-content: center; gap: .55rem; margin-bottom: .4rem; }
+  .greeting::after { content: ""; width: 1.4em; height: 1.5px; background: var(--orange); }
+  .intro h1 { font-size: min(12.25vw, 4.4rem); margin: 0; }
+  .links { justify-content: center; gap: .68rem; margin-top: 2.4rem; }
+  .links a { font-size: .92rem; padding: .75rem .95rem; gap: .45rem; }
+  footer { padding: 1.15rem 0 1.5rem; }
+  small { font-size: .8rem; }
+  .birds { width: 3rem; }
+  .archive { padding: 1.2rem 0 2.75rem; }
+  .archive li a { font-size: 1.15rem; grid-template-columns: 3.55rem 1fr auto; padding: .85rem 0; }
+  .archive time { font-size: .8rem; }
+  .language { display: block; margin: .2rem 0 0; }
+}
+@media (max-width: 360px) {
+  .links a { padding: .7rem .78rem; }
+  .links .arrow { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .links a, .theme { transition: none; }
+  .links a:hover { transform: none; }
+}
+@media (max-width: 760px) and (max-height: 640px) {
+  .masthead { padding: .8rem 0; }
+  .intro { gap: 1.2rem; padding: .6rem 0 1.4rem; }
+  .links { margin-top: 1.9rem; }
+  footer { padding: .8rem 0; }
+}
