@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>当一个梯度变成一个分布式系统 · Yuyang Zhang</title>
+  <meta name="description" content="从梯度下降到异步分布式训练的算法笔记。">
+  <meta name="theme-color" content="#faf9f5">
+  <link rel="canonical" href="https://yuyzhang027.github.io/notes/gradient-to-cluster/">
+  <link rel="icon" href="../../img/sunrise.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../css/paper.css">
+  <link rel="stylesheet" href="../../css/article.css">
+  <script src="../../js/appearance.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="../../" class="signature" aria-label="yuyzhang027 home">
+      <img src="../../img/sunrise.svg" width="37" height="31" alt="">
+      yuyzhang027
+    </a>
+    <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.7 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11 11.1Z"/>
+        <path d="m17.6 2 .8 2.6 2.6-.8-.9 2.5-2.5-.9 2.5-.8Z" stroke-width="1.3"/>
+      </svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5"/>
+        <path d="M12 1.8V4m0 16v2.2M1.8 12H4m16 0h2.2M4.8 4.8l1.6 1.6m11.2 11.2 1.6 1.6M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/>
+      </svg>
+    </button>
+  </header>
+  <main class="article">
+    <a class="back" href="../">
+      <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>
+      Notes
+    </a>
+    <header class="article-head">
+      <p class="eyebrow">Algorithm notes · 01 · 2026</p>
+      <h1>当一个梯度<br><em>变成一个分布式系统</em></h1>
+      <p class="dek">从一次参数更新出发，理解 mini-batch、同步数据并行、异步更新，以及为什么训练规模扩大后，算法会开始面对系统问题。</p>
+      <div class="article-meta"><span>阅读时间 · 12 分钟</span><span>包含一个可运行的小实验</span></div>
+    </header>
+
+    <div class="article-body">
+      <p class="dropcap">机器学习最开始像一个很小的循环。读入一个样本，计算预测误差，沿着一个方向移动参数，然后重复。这个循环可以放在白板上，也可以放进十几行代码里。真正有意思的部分，是当这个循环需要被很多台机器同时执行，而它们无法在同一时刻看到、修改同一份状态。</p>
+
+      <p>这篇笔记只跟踪一个对象：<strong>gradient</strong>。它先是告诉模型应该往哪里走，后来变成需要穿过网络、进入队列、并且带着版本信息抵达参数服务器的一条消息。</p>
+
+      <h2>1. 最小的训练循环</h2>
+      <p>设模型参数为 <span class="math">θ</span>，模型把输入 <span class="math">x</span> 映射为预测值 <span class="math">f<sub>θ</sub>(x)</span>。loss function 用目标值 <span class="math">y</span> 衡量预测有多差。对单个样本，一次更新可以写成：</p>
+      <div class="equation"><span>θ<sub>t+1</sub> = θ<sub>t</sub> − η ∇<sub>θ</sub> ℓ(f<sub>θ</sub>(x), y)</span><small>learning rate η · gradient ∇θℓ</small></div>
+      <p>gradient 是一个局部答案。它回答的是：如果从当前位置沿某个方向移动很小一步，loss 会怎样变化？它没有承诺这条路在全局上最好，只提供当前位置的一阶近似。</p>
+      <pre><code><span class="kw">for</span> x, y <span class="kw">in</span> dataset:
+    prediction = model(x)
+    loss = criterion(prediction, y)
+    gradient = backward(loss)
+    parameters -= learning_rate * gradient</code></pre>
+
+      <h2>2. 为什么 stochastic gradient 能工作</h2>
+      <p>如果每一步都遍历完整数据集，计算 full-batch gradient 的代价会很高。Stochastic Gradient Descent 用一个小 batch <span class="math">B</span> 估计它：</p>
+      <div class="equation"><span>g<sub>B</sub>(θ) = 1 / |B|  Σ<sub>i∈B</sub> ∇<sub>θ</sub> ℓ<sub>i</sub>(θ)</span><small>对 full-data gradient 的一个估计</small></div>
+      <p>这个估计有噪声，但噪声不一定是坏事。batch 不断变化，优化器不会把全部时间都花在一条过度平滑的路径上。实践中真正需要问的不是“有没有噪声”，而是噪声的尺度相对于 loss 的 curvature、learning rate，以及可承受的更新次数是否合适。</p>
+      <p>Backpropagation 负责高效计算这个估计。它沿着 computation graph 反向应用 chain rule。chain rule 本身不要求 GPU，也不要求 cluster。规模扩大以后，变化的是生成和合并这些 gradient 的成本。</p>
+
+      <h2>3. 一个模型，多个副本</h2>
+      <p>假设有 <span class="math">N</span> 个 worker，每个 worker 读取不同的 mini-batch，并计算本地梯度 <span class="math">g<sub>k</sub></span>。在 synchronous data parallel training 中，worker 先平均梯度，再进行一次更新：</p>
+      <div class="equation"><span>g = 1 / N Σ<sub>k=1…N</sub> g<sub>k</sub></span><br><span>θ<sub>t+1</sub> = θ<sub>t</sub> − ηg</span><small>所有 worker 从同一个 θ 版本出发</small></div>
+      <p>数学上它仍然是 SGD。新增的问题是协调。每个 worker 都要贡献自己的结果，也要拿到同一个新的 parameter version。以 ring all-reduce 为例，worker 和邻居交换 tensor 的不同切片，经过多轮通信后，每个 worker 都得到 reduce 的结果。</p>
+      <aside class="callout"><strong>隐藏的 barrier。</strong>同步训练把最慢的 worker 变成了时钟。一个 worker 很早完成自己的 batch，也不能安全地开始下一步，直到 collective 完成。</aside>
+
+      <h2>4. 异步训练改变了什么</h2>
+      <p>Asynchronous training 去掉了这个 barrier。worker 读取参数，计算 gradient，算完后立即发送。parameter server 或其他共享状态的 owner 按到达顺序应用更新：</p>
+      <div class="equation"><span>θ ← θ − η g(θ<sub>t−τ</sub>)</span><small>τ 表示这个 gradient 的 staleness</small></div>
+      <p>这里的下标很重要。gradient 是从旧版本的参数计算出来的，而它到达时，模型可能已经被别的 worker 更新了很多次。系统用更少的等待换来了更旧的信息：worker 不必因为别人变慢而空转，但它可能会把模型推向一个几步之前才合理的方向。</p>
+      <p>需要同时看三种时间：</p>
+      <ol class="clocks">
+        <li><strong>Compute time。</strong>一个 worker 计算出 gradient 需要多久。</li>
+        <li><strong>Transport time。</strong>gradient 在网络和队列中等待多久。</li>
+        <li><strong>Model time。</strong>它产生之后，模型已经发生了多少次更新。</li>
+      </ol>
+      <p>staleness 用 model time 衡量。网络很快，不代表 gradient 一定新鲜。如果更新流比某个 worker 的计算速度快很多，它发回来的信息仍然可能已经过时。</p>
+
+      <h2>5. 一个可以直接运行的小实验</h2>
+      <p>下面的 simulator 最小化一个狭长的 quadratic bowl：<span class="math">f(x, y) = ½(x² + 10y²)</span>。它在一个方向上比另一个方向陡十倍。同步 SGD 使用当前点计算 gradient，异步 SGD 则使用延迟若干次更新的旧点。试着增大 delay 或 learning rate，观察两条路径的变化。</p>
+      <div class="lab" data-gradient-lab>
+        <div class="lab-head">
+          <div><span class="lab-label">Gradient lab</span><span class="lab-status" data-lab-status>ready</span></div>
+          <button type="button" class="run-button" data-lab-run>运行实验 <span>↗</span></button>
+        </div>
+        <canvas data-lab-canvas width="760" height="430" aria-label="同步和异步梯度下降路径对比图"></canvas>
+        <div class="lab-controls">
+          <label>Learning rate <output data-lab-lr-value>0.040</output><input data-lab-lr type="range" min="0.005" max="0.12" step="0.005" value="0.04"></label>
+          <label>Delay <output data-lab-delay-value>4 updates</output><input data-lab-delay type="range" min="0" max="12" step="1" value="4"></label>
+          <label>Workers <output data-lab-workers-value>4</output><input data-lab-workers type="range" min="1" max="8" step="1" value="4"></label>
+        </div>
+        <div class="lab-legend"><span><i class="swatch sync"></i>同步</span><span><i class="swatch async"></i>异步</span><span class="lab-result" data-lab-result></span></div>
+      </div>
+      <p>当 delay 为零时，两条路径几乎重合。delay 增大后，异步路径使用更旧的信息，最终可能仍然收敛，但轨迹已经不同。learning rate 再增大，差异可能变成振荡甚至发散。边界取决于 loss 的 curvature 和 gradient 的到达顺序，所以“多加几张卡”本身不是一个算法论证。</p>
+
+      <h2>6. 这变成了一个工程决策</h2>
+      <p>Synchronous data parallelism 更容易推理。一个 training step 有明确含义，gradient accumulation 是显式的，很多 optimizer 也更容易按照原本的分析工作。代价是 barrier，以及 collective communication。</p>
+      <p>Asynchronous update 可以减少不规则 worker 的空等，也能容忍一部分 straggler。代价是 stale information、更难复现，以及需要重新调 learning rate。实际系统通常还会加入 bounded queue、version check、gradient compression、local step，或者直接丢弃过旧的 gradient。</p>
+      <p>所以选择并不是抽象地问“同步还是异步”。真正的问题是：系统更能承受哪一种不一致？是等待一份一致的模型，还是用来自过去的信息更新当前模型？</p>
+
+      <h2>7. 留给下一篇的三个问题</h2>
+      <ul class="questions">
+        <li>什么时候 stale gradient 的价值已经低于直接丢弃它？</li>
+        <li>worker 能否在发送之前估计一个 gradient 的价值？</li>
+        <li>optimizer 的哪些状态可以安全地异步更新？</li>
+      </ul>
+
+      <div class="references">
+        <p class="eyebrow">Further reading</p>
+        <ul>
+          <li><a href="https://www.cs.cmu.edu/~rsalakhu/papers/oneshot1.pdf">Hogwild!: A Lock-Free Approach to Parallelizing Stochastic Gradient Descent</a> <span>· Niu et al., 2011</span></li>
+          <li><a href="https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-li-mu.pdf">Scaling Distributed Machine Learning with the Parameter Server</a> <span>· Li et al., 2014</span></li>
+          <li><a href="https://arxiv.org/abs/1706.02677">Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour</a> <span>· Goyal et al., 2017</span></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <small>© 2026 Yuyang Zhang</small>
+    <svg class="birds" viewBox="0 0 66 26" aria-hidden="true" fill="currentColor">
+      <path d="M2 13q8-4 14 1 3-6 14-6-9 2-13 10-7-6-15-5M38 7q5-2 10 1 3-5 10-5-6 2-9 8-6-4-11-4M33 21q4-2 8 0 3-4 9-4-6 2-8 7-4-3-9-3"/>
+    </svg>
+  </footer>
+  <script src="../../js/gradient-lab.js"></script>
+</body>
+</html>
