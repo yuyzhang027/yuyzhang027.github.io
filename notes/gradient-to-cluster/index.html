@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>当一个梯度变成一个分布式系统 · Yuyang Zhang</title>
+  <title>When a Gradient Becomes a Distributed System · Yuyang Zhang</title>
   <meta name="description" content="从梯度下降到异步分布式训练的算法笔记。">
   <meta name="theme-color" content="#faf9f5">
   <link rel="canonical" href="https://yuyzhang027.github.io/notes/gradient-to-cluster/">
@@ -36,9 +36,9 @@
     </a>
     <header class="article-head">
       <p class="eyebrow">Algorithm notes · 01 · 2026</p>
-      <h1>当一个梯度<br><em>变成一个分布式系统</em></h1>
+      <h1>When a Gradient<br><em>Becomes a Distributed System</em></h1>
       <p class="dek">从一次参数更新出发，理解 mini-batch、同步数据并行、异步更新，以及为什么训练规模扩大后，算法会开始面对系统问题。</p>
-      <div class="article-meta"><span>阅读时间 · 12 分钟</span><span>包含一个可运行的小实验</span></div>
+      <div class="article-meta"><span>2026-12-17</span><span>12 min read</span></div>
     </header>
 
     <div class="article-body">
@@ -80,7 +80,7 @@
       </ol>
       <p>staleness 用 model time 衡量。网络很快，不代表 gradient 一定新鲜。如果更新流比某个 worker 的计算速度快很多，它发回来的信息仍然可能已经过时。</p>
 
-      <h2>5. 一个可以直接运行的小实验</h2>
+      <h2>5. 延迟如何改变更新路径</h2>
       <p>下面的 simulator 最小化一个狭长的 quadratic bowl：<span class="math">f(x, y) = ½(x² + 10y²)</span>。它在一个方向上比另一个方向陡十倍。同步 SGD 使用当前点计算 gradient，异步 SGD 则使用延迟若干次更新的旧点。试着增大 delay 或 learning rate，观察两条路径的变化。</p>
       <div class="lab" data-gradient-lab>
         <div class="lab-head">
@@ -101,13 +101,6 @@
       <p>Synchronous data parallelism 更容易推理。一个 training step 有明确含义，gradient accumulation 是显式的，很多 optimizer 也更容易按照原本的分析工作。代价是 barrier，以及 collective communication。</p>
       <p>Asynchronous update 可以减少不规则 worker 的空等，也能容忍一部分 straggler。代价是 stale information、更难复现，以及需要重新调 learning rate。实际系统通常还会加入 bounded queue、version check、gradient compression、local step，或者直接丢弃过旧的 gradient。</p>
       <p>所以选择并不是抽象地问“同步还是异步”。真正的问题是：系统更能承受哪一种不一致？是等待一份一致的模型，还是用来自过去的信息更新当前模型？</p>
-
-      <h2>7. 留给下一篇的三个问题</h2>
-      <ul class="questions">
-        <li>什么时候 stale gradient 的价值已经低于直接丢弃它？</li>
-        <li>worker 能否在发送之前估计一个 gradient 的价值？</li>
-        <li>optimizer 的哪些状态可以安全地异步更新？</li>
-      </ul>
 
       <div class="references">
         <p class="eyebrow">Further reading</p>
